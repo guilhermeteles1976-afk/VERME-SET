@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>VERMESET — Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:ital,wght@0,300;0,400;0,600;0,700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg:#080808;--surface:#111010;--card:#1a1717;--border:#2e2a2a;--hover:#222020;
+  --mg:#ff1f7a;--hot:#ff4d9b;--pglow:rgba(232,24,106,.1);
+  --txt:#f0ece8;--muted:#6e6a68;--dim:#3a3636;
+  --green:#27ae60;--amber:#c9a84c;--red:#c0392b;--blue:#2980b9;
+  --sb:220px;
+}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--txt);font-family:'Barlow Condensed',sans-serif;min-height:100vh;overflow-x:hidden;}
+button,input,select,textarea{font-family:inherit;}
+a{text-decoration:none;color:inherit;}
+::-webkit-scrollbar{width:3px;}
+::-webkit-scrollbar-thumb{background:var(--dim);}
+
+/* AUTH */
+#auth{display:flex;align-items:center;justify-content:center;min-height:100vh;background:radial-gradient(ellipse 70% 80% at 20% 50%,rgba(232,24,106,.08),transparent 60%),var(--bg);}
+.auth-box{width:420px;max-width:95vw;padding:2.5rem;}
+.auth-brand{font-family:'Bebas Neue',sans-serif;font-size:2.2rem;letter-spacing:.2em;color:var(--txt);text-align:center;}
+.auth-brand b{color:var(--mg);}
+.auth-label{font-family:'Space Mono',monospace;font-size:.58rem;letter-spacing:.3em;color:var(--muted);text-align:center;text-transform:uppercase;margin-top:.25rem;margin-bottom:2rem;}
+.auth-tabs{display:flex;border-bottom:1px solid var(--border);margin-bottom:1.8rem;}
+.atab{flex:1;padding:.75rem;background:none;border:none;font-family:'Space Mono',monospace;font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);cursor:pointer;transition:color .25s;position:relative;}
+.atab.on{color:var(--mg);}
+.atab.on::after{content:'';position:absolute;bottom:-1px;left:0;right:0;height:2px;background:var(--mg);}
+.apanel{display:none;}
+.apanel.on{display:block;}
+.fl{display:flex;flex-direction:column;gap:.35rem;margin-bottom:1rem;}
+.fl label{font-family:'Space Mono',monospace;font-size:.55rem;letter-spacing:.25em;text-transform:uppercase;color:var(--muted);}
+.fl input{background:var(--card);border:1px solid var(--border);color:var(--txt);padding:.8rem 1rem;font-size:.95rem;outline:none;transition:border-color .25s;width:100%;}
+.fl input:focus{border-color:var(--mg);}
+.abtn{width:100%;background:var(--mg);color:var(--bg);border:none;padding:.9rem;font-family:'Bebas Neue',sans-serif;font-size:1.05rem;letter-spacing:.3em;cursor:pointer;transition:background .25s;margin-top:.3rem;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px));}
+.abtn:hover{background:var(--hot);}
+.ahint{font-family:'Space Mono',monospace;font-size:.52rem;letter-spacing:.1em;color:var(--dim);text-align:center;margin-top:.8rem;}
+.ahint span{color:var(--muted);}
+.asep{display:flex;align-items:center;gap:.8rem;margin:1.2rem 0;}
+.asep::before,.asep::after{content:'';flex:1;height:1px;background:var(--border);}
+.asep span{font-family:'Space Mono',monospace;font-size:.48rem;color:var(--dim);}
+.abtn-alt{width:100%;background:none;border:1px solid rgba(201,168,76,.3);color:var(--amber);padding:.7rem;font-family:'Space Mono',monospace;font-size:.55rem;letter-spacing:.15em;text-transform:uppercase;cursor:pointer;transition:all .25s;}
+.abtn-alt:hover{border-color:var(--amber);background:rgba(201,168,76,.05);}
+
+/* APP */
+#app{display:none;min-height:100vh;}
+.shell{display:grid;grid-template-columns:1fr;min-height:100vh;}
+
+/* SIDEBAR */
+.sb{position:fixed;top:0;left:0;width:var(--sb);height:100vh;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;z-index:200;overflow-y:auto;}
+.sb-brand{padding:1.4rem 1.2rem;border-bottom:1px solid var(--border);flex-shrink:0;}
+.sb-name{font-family:'Bebas Neue',sans-serif;font-size:1.3rem;letter-spacing:.18em;color:var(--txt);}
+.sb-name b{color:var(--mg);}
+.sb-role{font-family:'Space Mono',monospace;font-size:.50rem;letter-spacing:.2em;color:var(--muted);text-transform:uppercase;margin-top:.2rem;}
+.sb-role.admin-role{color:var(--amber);}
+.sb-nav{flex:1;padding:.8rem 0;}
+.sb-section{font-family:'Space Mono',monospace;font-size:.48rem;letter-spacing:.3em;color:var(--dim);text-transform:uppercase;padding:.6rem 1.2rem .25rem;}
+.nav-item{display:flex;align-items:center;gap:.65rem;padding:.65rem 1.2rem;font-size:.93rem;color:var(--muted);cursor:pointer;transition:all .22s;border-left:2px solid transparent;}
+.nav-item:hover{color:var(--txt);background:var(--pglow);}
+.nav-item.on{color:var(--mg);border-left-color:var(--mg);background:var(--pglow);}
+.nav-item svg{width:15px;height:15px;flex-shrink:0;stroke:currentColor;fill:none;stroke-width:1.8;}
+.nav-badge{margin-left:auto;background:var(--mg);color:var(--bg);border-radius:10px;font-family:'Space Mono',monospace;font-size:.42rem;padding:.15rem .45rem;flex-shrink:0;}
+.sb-user{padding:1rem 1.2rem;border-top:1px solid var(--border);flex-shrink:0;}
+.sb-user-row{display:flex;align-items:center;gap:.7rem;margin-bottom:.7rem;}
+.ava{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:.85rem;flex-shrink:0;}
+.ava-client{background:var(--mg);color:var(--bg);}
+.ava-admin{background:var(--amber);color:var(--bg);}
+.sb-uname{font-size:.9rem;font-weight:600;color:var(--txt);}
+.sb-email{font-family:'Space Mono',monospace;font-size:.48rem;color:var(--muted);}
+.btn-logout{width:100%;background:none;border:1px solid var(--border);color:var(--muted);padding:.45rem;font-family:'Space Mono',monospace;font-size:.52rem;letter-spacing:.15em;text-transform:uppercase;cursor:pointer;transition:all .25s;}
+.btn-logout:hover{color:var(--mg);border-color:var(--mg);}
+
+/* MAIN */
+.main{margin-left:var(--sb);padding:2rem;min-height:100vh;}
+.ph{margin-bottom:1.8rem;}
+.ph-title{font-family:'Bebas Neue',sans-serif;font-size:1.8rem;letter-spacing:.08em;color:var(--txt);}
+.ph-sub{font-family:'Space Mono',monospace;font-size:.52rem;letter-spacing:.18em;color:var(--muted);text-transform:uppercase;margin-top:.25rem;}
+.ph-row{display:flex;justify-content:space-between;align-items:flex-start;}
+
+/* STATS */
+.stat-row{display:grid;gap:1rem;margin-bottom:1.8rem;}
+.stat-row.cols4{grid-template-columns:repeat(4,1fr);}
+.stat-row.cols3{grid-template-columns:repeat(3,1fr);}
+.stat{background:var(--card);border:1px solid var(--border);padding:1.3rem 1.2rem;position:relative;overflow:hidden;transition:border-color .25s;}
+.stat:hover{border-color:rgba(232,24,106,.3);}
+.stat::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--mg);transform:scaleX(0);transform-origin:left;transition:transform .3s;}
+.stat:hover::before{transform:scaleX(1);}
+.stat-val{font-family:'Bebas Neue',sans-serif;font-size:2.2rem;color:var(--mg);letter-spacing:.04em;}
+.stat-lbl{font-family:'Space Mono',monospace;font-size:.52rem;letter-spacing:.15em;color:var(--muted);text-transform:uppercase;margin-top:.2rem;}
+.stat-trend{position:absolute;top:.9rem;right:.9rem;font-family:'Space Mono',monospace;font-size:.50rem;padding:.2rem .45rem;border-radius:3px;}
+.stat-trend.up{color:#27ae60;background:rgba(39,174,96,.12);}
+.stat-trend.warn{color:var(--amber);background:rgba(201,168,76,.12);}
+.stat-trend.info{color:var(--blue);background:rgba(41,128,185,.12);}
+
+/* CARDS */
+.card{background:var(--card);border:1px solid var(--border);margin-bottom:1.2rem;}
+.card-hd{display:flex;justify-content:space-between;align-items:center;padding:.9rem 1.2rem;border-bottom:1px solid var(--border);}
+.card-title{font-family:'Bebas Neue',sans-serif;font-size:1rem;letter-spacing:.08em;color:var(--txt);}
+.card-body{padding:1.2rem;}
+.card-body.np{padding:0;}
+
+/* TABLE */
+.tbl{width:100%;border-collapse:collapse;}
+.tbl th{font-family:'Space Mono',monospace;font-size:.50rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);padding:.65rem 1.1rem;text-align:left;border-bottom:1px solid var(--border);white-space:nowrap;}
+.tbl td{font-size:.95rem;padding:.65rem 1.1rem;border-bottom:1px solid rgba(46,42,42,.6);color:var(--txt);vertical-align:middle;}
+.tbl tr:last-child td{border-bottom:none;}
+.tbl tr:hover td{background:var(--pglow);}
+.tbl-wrap{overflow-x:auto;}
+
+/* TAGS */
+.tag{display:inline-block;font-family:'Space Mono',monospace;font-size:.50rem;letter-spacing:.12em;padding:.22rem .55rem;text-transform:uppercase;border-radius:2px;}
+.tag-green{background:rgba(39,174,96,.15);color:#27ae60;border:1px solid rgba(39,174,96,.25);}
+.tag-amber{background:rgba(201,168,76,.15);color:var(--amber);border:1px solid rgba(201,168,76,.25);}
+.tag-red{background:rgba(192,57,43,.15);color:#e74c3c;border:1px solid rgba(192,57,43,.25);}
+.tag-blue{background:rgba(41,128,185,.15);color:#3498db;border:1px solid rgba(41,128,185,.25);}
+.tag-grey{background:rgba(110,106,104,.1);color:var(--muted);border:1px solid var(--border);}
+.tag-pink{background:rgba(232,24,106,.15);color:var(--hot);border:1px solid rgba(232,24,106,.25);}
+
+/* BUTTONS */
+.btn{font-family:'Bebas Neue',sans-serif;letter-spacing:.18em;border:none;cursor:pointer;transition:all .22s;font-size:.85rem;padding:.5rem 1.1rem;}
+.btn-sm{font-size:.75rem;padding:.38rem .8rem;}
+.btn-xs{font-size:.65rem;padding:.28rem .6rem;}
+.btn-mg{background:var(--mg);color:var(--bg);}
+.btn-mg:hover{background:var(--hot);}
+.btn-green{background:var(--green);color:#fff;}
+.btn-green:hover{background:#2ecc71;}
+.btn-red{background:rgba(192,57,43,.2);color:#e74c3c;border:1px solid rgba(192,57,43,.3);}
+.btn-red:hover{background:rgba(192,57,43,.35);}
+.btn-ghost{background:none;color:var(--muted);border:1px solid var(--border);}
+.btn-ghost:hover{color:var(--mg);border-color:var(--mg);}
+.btn-amber{background:rgba(201,168,76,.2);color:var(--amber);border:1px solid rgba(201,168,76,.3);}
+.btn-amber:hover{background:rgba(201,168,76,.35);}
+
+/* FORMS */
+.form-grid{display:grid;gap:1rem;}
+.form-grid.g2{grid-template-columns:1fr 1fr;}
+.form-grid.g3{grid-template-columns:1fr 1fr 1fr;}
+.form-grid .span2{grid-column:span 2;}
+.ff{display:flex;flex-direction:column;gap:.35rem;}
+.ff label{font-family:'Space Mono',monospace;font-size:.52rem;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);}
+.ff input,.ff select,.ff textarea{background:var(--card);border:1px solid var(--border);color:var(--txt);padding:.75rem .9rem;font-family:'Barlow Condensed',sans-serif;font-size:.95rem;outline:none;transition:border-color .25s;resize:none;width:100%;}
+.ff input:focus,.ff select:focus,.ff textarea:focus{border-color:var(--mg);}
+.ff select option{background:var(--card);}
+
+/* CHAT */
+.chat-shell{display:grid;grid-template-columns:220px 1fr;height:520px;border:1px solid var(--border);}
+.chat-list{border-right:1px solid var(--border);overflow-y:auto;background:var(--surface);}
+.chat-list-hd{padding:.7rem 1rem;border-bottom:1px solid var(--border);font-family:'Space Mono',monospace;font-size:.50rem;letter-spacing:.2em;color:var(--muted);text-transform:uppercase;}
+.chat-contact{display:flex;align-items:center;gap:.6rem;padding:.7rem 1rem;cursor:pointer;transition:background .2s;border-left:2px solid transparent;}
+.chat-contact:hover{background:var(--pglow);}
+.chat-contact.on{background:var(--pglow);border-left-color:var(--mg);}
+.chat-contact-av{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:.75rem;flex-shrink:0;}
+.chat-contact-name{font-size:.92rem;color:var(--txt);}
+.chat-contact-preview{font-family:'Space Mono',monospace;font-size:.46rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:140px;}
+.chat-contact-unread{margin-left:auto;background:var(--mg);color:var(--bg);border-radius:10px;font-family:'Space Mono',monospace;font-size:.42rem;padding:.1rem .38rem;flex-shrink:0;}
+.chat-window{display:flex;flex-direction:column;background:var(--card);}
+.chat-hd{padding:.8rem 1.1rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:.7rem;}
+.chat-hd-name{font-size:1rem;font-weight:600;color:var(--txt);}
+.chat-hd-status{font-family:'Space Mono',monospace;font-size:.44rem;color:var(--green);}
+.chat-msgs{flex:1;overflow-y:auto;padding:1rem;display:flex;flex-direction:column;gap:.7rem;}
+.msg{max-width:68%;display:flex;flex-direction:column;gap:.15rem;}
+.msg.out{align-self:flex-end;align-items:flex-end;}
+.msg.in{align-self:flex-start;}
+.msg-b{padding:.6rem .9rem;font-size:.93rem;line-height:1.5;}
+.msg.out .msg-b{background:var(--mg);color:var(--bg);}
+.msg.in .msg-b{background:var(--hover);color:var(--txt);}
+.msg-t{font-family:'Space Mono',monospace;font-size:.42rem;color:var(--muted);}
+.chat-ft{border-top:1px solid var(--border);padding:.7rem;display:flex;gap:.6rem;}
+.chat-input{flex:1;background:var(--hover);border:1px solid var(--border);color:var(--txt);padding:.6rem .9rem;font-family:'Barlow Condensed',sans-serif;font-size:.95rem;outline:none;transition:border-color .25s;}
+.chat-input:focus{border-color:var(--mg);}
+.chat-send{background:var(--mg);color:var(--bg);border:none;padding:.6rem 1.1rem;font-family:'Bebas Neue',sans-serif;font-size:.85rem;letter-spacing:.15em;cursor:pointer;transition:background .22s;}
+.chat-send:hover{background:var(--hot);}
+
+/* CALENDAR */
+.cal-grid-wrap{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;margin-bottom:1.5rem;}
+.cal{background:var(--card);border:1px solid var(--border);padding:1.1rem;}
+.cal-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:.9rem;}
+.cal-month{font-family:'Bebas Neue',sans-serif;font-size:1rem;letter-spacing:.1em;color:var(--txt);}
+.cal-nav{background:none;border:none;color:var(--muted);cursor:pointer;font-size:1.1rem;padding:.2rem .4rem;transition:color .2s;}
+.cal-nav:hover{color:var(--mg);}
+.cal-days{display:grid;grid-template-columns:repeat(7,1fr);gap:.15rem;}
+.cal-dow{font-family:'Space Mono',monospace;font-size:.44rem;color:var(--muted);text-align:center;padding:.25rem 0;}
+.cal-day{font-size:.84rem;text-align:center;padding:.38rem .2rem;cursor:pointer;transition:all .2s;color:var(--muted);border-radius:2px;}
+.cal-day:hover{background:var(--pglow);color:var(--txt);}
+.cal-day.today{color:var(--mg);font-weight:700;}
+.cal-day.sel{background:var(--mg);color:var(--bg);}
+.cal-day.booked{border-bottom:2px solid var(--amber);}
+.cal-day.empty{cursor:default;}
+
+/* SLOTS */
+.slots-panel{background:var(--card);border:1px solid var(--border);padding:1.1rem;}
+.slots-title{font-family:'Space Mono',monospace;font-size:.54rem;letter-spacing:.2em;color:var(--muted);text-transform:uppercase;margin-bottom:.9rem;}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem;}
+.slot{font-family:'Space Mono',monospace;font-size:.56rem;letter-spacing:.1em;padding:.48rem;text-align:center;border:1px solid var(--border);cursor:pointer;transition:all .22s;color:var(--muted);background:none;}
+.slot:hover{border-color:var(--mg);color:var(--mg);}
+.slot.sel{background:var(--mg);color:var(--bg);border-color:var(--mg);}
+.slot.taken{opacity:1;cursor:not-allowed;background:var(--hover);border-color:var(--border);color:var(--dim);position:relative;}
+.slot.taken::after{content:'';position:absolute;top:0;left:0;right:0;bottom:0;background:repeating-linear-gradient(45deg,transparent,transparent 3px,rgba(232,24,106,.06) 3px,rgba(232,24,106,.06) 6px);}
+
+/* PHOTOS */
+.photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:1rem;margin-bottom:1.5rem;}
+.photo-card{background:var(--card);border:1px solid var(--border);overflow:hidden;}
+.ba-pair{display:grid;grid-template-columns:1fr 2px 1fr;}
+.ba-half{aspect-ratio:1;background:var(--hover);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3rem;overflow:hidden;position:relative;}
+.ba-lbl{font-family:'Space Mono',monospace;font-size:.44rem;letter-spacing:.12em;text-transform:uppercase;position:relative;z-index:1;}
+.ba-lbl.before{color:var(--muted);}
+.ba-lbl.after{color:var(--mg);}
+.ba-ico{font-size:1.4rem;opacity:.2;position:relative;z-index:1;}
+.ba-div{background:var(--mg);}
+.photo-meta{padding:.8rem 1rem;border-top:1px solid var(--border);}
+.photo-session{font-size:.93rem;font-weight:600;color:var(--txt);}
+.photo-date{font-family:'Space Mono',monospace;font-size:.50rem;color:var(--muted);margin-top:.15rem;}
+.photo-add{grid-column:1/-1;border:1px dashed var(--border);display:flex;align-items:center;justify-content:center;min-height:180px;cursor:pointer;transition:all .25s;background:none;}
+.photo-add:hover{border-color:var(--mg);background:var(--pglow);}
+.photo-add-inner{text-align:center;}
+.photo-add-ico{font-size:1.8rem;opacity:.2;display:block;margin-bottom:.5rem;}
+.photo-add-txt{font-family:'Space Mono',monospace;font-size:.52rem;letter-spacing:.15em;color:var(--muted);text-transform:uppercase;}
+
+/* UPLOAD */
+.upload-zone{border:1.5px dashed var(--border);background:var(--card);padding:1.4rem;text-align:center;cursor:pointer;transition:all .25s;position:relative;}
+.upload-zone:hover{border-color:var(--mg);background:var(--pglow);}
+.upload-zone input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+.upload-zone-ico{font-size:1.6rem;opacity:.22;display:block;margin-bottom:.4rem;}
+.upload-zone-txt{font-family:'Space Mono',monospace;font-size:.52rem;letter-spacing:.12em;color:var(--muted);text-transform:uppercase;}
+.upload-preview-wrap{position:relative;display:none;}
+.upload-preview-wrap img{width:100%;max-height:90px;object-fit:cover;display:block;border:1px solid var(--mg);}
+
+/* REFS */
+.ref-strip{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;}
+.ref-thumb{position:relative;width:65px;height:65px;flex-shrink:0;}
+.ref-thumb img{width:100%;height:100%;object-fit:cover;border:1px solid var(--border);display:block;}
+.ref-thumb-rm{position:absolute;top:-5px;right:-5px;background:var(--mg);color:var(--bg);border:none;border-radius:50%;width:15px;height:15px;cursor:pointer;font-size:.55rem;display:flex;align-items:center;justify-content:center;font-weight:bold;}
+.ref-add{width:65px;height:65px;border:1px dashed var(--border);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;gap:.2rem;transition:all .22s;position:relative;background:none;}
+.ref-add:hover{border-color:var(--mg);}
+.ref-add input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+.ref-add-ico{font-size:1.1rem;opacity:.25;}
+.ref-add-txt{font-family:'Space Mono',monospace;font-size:.38rem;color:var(--dim);text-transform:uppercase;}
+
+/* BUDGET */
+.budget-card{background:var(--card);border:1px solid var(--border);padding:1.3rem;margin-bottom:1rem;}
+.budget-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1rem;}
+.budget-ref{font-family:'Bebas Neue',sans-serif;font-size:1rem;letter-spacing:.08em;color:var(--txt);}
+.budget-date{font-family:'Space Mono',monospace;font-size:.50rem;color:var(--muted);margin-top:.2rem;}
+.budget-row{display:flex;justify-content:space-between;padding:.45rem 0;border-bottom:1px solid rgba(46,42,42,.5);font-size:.92rem;}
+.budget-row:last-child{border-bottom:none;}
+.budget-total{display:flex;justify-content:space-between;padding:.65rem 0;border-top:2px solid var(--mg);font-family:'Bebas Neue',sans-serif;font-size:1.1rem;letter-spacing:.06em;margin-top:.3rem;}
+.budget-total-v{color:var(--mg);}
+.budget-actions{display:flex;gap:.6rem;margin-top:1rem;}
+
+/* CLIENT CARDS */
+.client-list{display:flex;flex-direction:column;gap:.5rem;}
+.client-card{background:var(--card);border:1px solid var(--border);padding:1rem 1.2rem;display:flex;align-items:center;gap:1rem;cursor:pointer;transition:border-color .22s;}
+.client-card:hover{border-color:rgba(232,24,106,.4);}
+.client-info{flex:1;}
+.client-name{font-size:1rem;font-weight:600;color:var(--txt);}
+.client-detail{font-family:'Space Mono',monospace;font-size:.50rem;color:var(--muted);margin-top:.2rem;}
+.client-right{display:flex;align-items:center;gap:.6rem;flex-shrink:0;}
+
+/* MOBILE HELPERS */
+.mob-chat-toggle{display:none;}
+
+/* MOBILE TOP BAR */
+.mobile-topbar{display:none;position:sticky;top:0;left:0;right:0;z-index:250;
+    background:var(--surface);border-bottom:1px solid var(--border);
+    padding:.6rem .9rem;align-items:center;justify-content:space-between;gap:.6rem;}
+.mobile-topbar .sb-name{font-size:1.1rem;}
+.mobile-topbar-right{display:flex;align-items:center;gap:.6rem;}
+.mobile-topbar .ava{width:28px;height:28px;font-size:.72rem;}
+
+/* OVERVIEW CARDS GRID */
+.overview-cards-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+
+/* CALENDAR SYNC GRID */
+.cal-sync-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.8rem;margin-bottom:1.2rem;}
+
+/* MISC */
+.info-banner{background:var(--pglow);border:1px solid rgba(232,24,106,.2);padding:.9rem 1.1rem;font-family:'Space Mono',monospace;font-size:.54rem;letter-spacing:.1em;color:var(--muted);line-height:1.7;margin-bottom:1rem;}
+.info-banner strong{color:var(--mg);}
+.sec-div{display:flex;align-items:center;gap:.8rem;margin:1.2rem 0;}
+.sec-div-txt{font-family:'Space Mono',monospace;font-size:.52rem;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);white-space:nowrap;}
+.sec-div-line{flex:1;height:1px;background:var(--border);}
+
+/* CALENDAR SYNC */
+.btn-cal-sync{display:flex;flex-direction:column;align-items:center;gap:.3rem;background:var(--card);border:1px solid var(--border);padding:1.2rem .8rem;cursor:pointer;transition:all .25s;color:var(--txt);font-family:'Barlow Condensed',sans-serif;font-size:.9rem;}
+.btn-cal-sync:hover{border-color:var(--mg);background:var(--pglow);}
+.cal-sync-hint{font-family:'Space Mono',monospace;font-size:.42rem;color:var(--dim);letter-spacing:.1em;}
+.synced-cal{display:flex;align-items:center;gap:.7rem;padding:.7rem .8rem;background:var(--hover);margin-bottom:.4rem;transition:background .2s;}
+.synced-cal:hover{background:var(--card);}
+.synced-cal-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.synced-cal-name{font-size:.9rem;font-weight:600;color:var(--txt);}
+.synced-cal-url{font-family:'Space Mono',monospace;font-size:.46rem;color:var(--muted);margin-top:.1rem;}
+
+/* NOTIFICATION */
+.notif{position:fixed;bottom:1.4rem;right:1.4rem;z-index:999;background:var(--card);border:1px solid var(--border);border-left:3px solid var(--mg);padding:.9rem 1.3rem;max-width:300px;transform:translateY(120px);opacity:0;transition:all .35s;}
+.notif.show{transform:translateY(0);opacity:1;}
+.notif-title{font-family:'Bebas Neue',sans-serif;font-size:.95rem;letter-spacing:.1em;color:var(--mg);}
+.notif-msg{font-size:.88rem;color:var(--muted);margin-top:.15rem;}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(4,4,4,.8);z-index:400;align-items:center;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--surface);border:1px solid var(--border);width:90%;max-width:520px;max-height:90vh;overflow-y:auto;}
+.modal-hd{display:flex;justify-content:space-between;align-items:center;padding:1.1rem 1.4rem;border-bottom:1px solid var(--border);}
+.modal-hd h3{font-family:'Bebas Neue',sans-serif;font-size:1.2rem;letter-spacing:.08em;color:var(--txt);}
+.modal-close{background:none;border:none;color:var(--muted);font-size:1.2rem;cursor:pointer;transition:color .2s;line-height:1;}
+.modal-close:hover{color:var(--mg);}
+.modal-body{padding:1.4rem;}
+.modal-ft{padding:.9rem 1.4rem;border-top:1px solid var(--border);display:flex;gap:.6rem;justify-content:flex-end;}
+
+/* RESPONSIVE */
+@media(max-width:800px){
+  :root{--sb:0px;}
+
+  /* MOBILE TOP BAR */
+  .mobile-topbar{display:flex;}
+
+  /* SHELL: single column, leave room for bottom nav */
+  .shell{grid-template-columns:1fr;padding-bottom:64px;}
+
+  /* SIDEBAR: hide brand & user, only show nav as bottom bar */
+  .sb{position:fixed;bottom:0;left:0;right:0;top:auto;width:100%;height:auto;
+      border-right:none;border-top:1px solid var(--border);
+      z-index:300;overflow:visible;background:var(--surface);
+      display:flex;flex-direction:column;}
+  .sb-brand{display:none;}
+  .sb-user{display:none;}
+  .sb-section{display:none;}
+  .sb-nav{display:flex;flex-wrap:nowrap;gap:0;padding:0;
+      overflow-x:auto;-webkit-overflow-scrolling:touch;
+      scrollbar-width:none;}
+  .sb-nav::-webkit-scrollbar{display:none;}
+  .nav-item{border-left:none;border-top:2px solid transparent;border-bottom:none;
+      padding:.55rem .4rem .45rem;font-size:.68rem;letter-spacing:.02em;
+      flex:1 0 auto;min-width:0;text-align:center;
+      justify-content:center;flex-direction:column;gap:.2rem;
+      white-space:nowrap;}
+  .nav-item.on{border-left-color:transparent;border-top-color:var(--mg);color:var(--mg);}
+  .nav-item svg{width:18px;height:18px;margin:0 auto;}
+  .nav-badge{margin-left:0;margin-top:.1rem;font-size:.38rem;padding:.1rem .35rem;}
+
+  /* MAIN CONTENT */
+  .main{margin-left:0;padding:.8rem;}
+
+  /* HEADER: stack title + button vertically */
+  .ph{margin-bottom:1.2rem;}
+  .ph-title{font-size:1.35rem;}
+  .ph-sub{font-size:.48rem;}
+  .ph-row{flex-direction:column;gap:.7rem;align-items:stretch;}
+  .ph-row .btn{width:100%;text-align:center;padding:.65rem;font-size:.9rem;}
+
+  /* STATS: 2x2 grid, compact */
+  .stat-row{gap:.6rem;margin-bottom:1.2rem;}
+  .stat-row.cols4{grid-template-columns:1fr 1fr;}
+  .stat-row.cols3{grid-template-columns:1fr 1fr;}
+  .stat{padding:1rem .9rem;}
+  .stat-val{font-size:1.5rem;}
+  .stat-lbl{font-size:.46rem;letter-spacing:.12em;}
+  .stat-trend{font-size:.44rem;top:.6rem;right:.6rem;padding:.15rem .35rem;}
+
+  /* CARDS */
+  .card{margin-bottom:.8rem;}
+  .card-hd{padding:.7rem .9rem;flex-wrap:wrap;gap:.4rem;}
+  .card-title{font-size:.9rem;}
+  .card-body{padding:.9rem;}
+
+  /* TABLES: touch-friendly rows */
+  .tbl-wrap{margin:0 -.9rem;padding:0 .9rem;}
+  .tbl th{font-size:.44rem;padding:.5rem .7rem;letter-spacing:.12em;}
+  .tbl td{font-size:.85rem;padding:.55rem .7rem;}
+  .tbl td .btn{min-height:32px;min-width:32px;display:inline-flex;align-items:center;justify-content:center;}
+
+  /* TAGS: slightly bigger for touch */
+  .tag{font-size:.46rem;padding:.2rem .5rem;}
+
+  /* BUTTONS: bigger touch targets (min 44px) */
+  .btn{min-height:38px;display:inline-flex;align-items:center;justify-content:center;}
+  .btn-sm{min-height:34px;}
+  .btn-xs{min-height:30px;font-size:.62rem;padding:.25rem .55rem;}
+
+  /* FORMS */
+  .form-grid.g2,.form-grid.g3{grid-template-columns:1fr;}
+  .form-grid .span2{grid-column:span 1;}
+  .ff input,.ff select,.ff textarea{padding:.85rem .9rem;font-size:1rem;}
+  .ff label{font-size:.50rem;}
+
+  /* CALENDAR: full width, bigger day cells */
+  .cal-grid-wrap{grid-template-columns:1fr;gap:.8rem;}
+  .cal{padding:.9rem;}
+  .cal-day{padding:.5rem .25rem;font-size:.88rem;min-height:36px;display:flex;align-items:center;justify-content:center;}
+  .cal-dow{font-size:.42rem;padding:.3rem 0;}
+  .cal-nav{padding:.4rem .6rem;font-size:1.3rem;min-width:36px;min-height:36px;display:inline-flex;align-items:center;justify-content:center;}
+
+  /* SLOTS: 3 cols still ok, but taller */
+  .slots-panel{padding:.9rem;}
+  .slot{padding:.6rem .3rem;font-size:.54rem;min-height:40px;display:flex;align-items:center;justify-content:center;}
+
+  /* CHAT: mobile toggle for contacts */
+  .chat-shell{grid-template-columns:1fr;height:auto;border:none;}
+  .chat-list{display:none;}
+  .chat-list.mob-open{display:block;position:fixed;top:0;left:0;right:0;bottom:64px;
+      z-index:350;background:var(--surface);overflow-y:auto;}
+  .mob-chat-toggle{display:block;margin-bottom:.6rem;width:100%;}
+  .chat-window{height:calc(100vh - 200px);min-height:380px;border:1px solid var(--border);}
+  .chat-msgs{padding:.8rem;}
+  .msg{max-width:82%;}
+  .msg-b{font-size:.9rem;padding:.55rem .8rem;}
+  .chat-input{padding:.7rem .9rem;font-size:1rem;}
+  .chat-send{padding:.7rem 1rem;font-size:.85rem;min-height:44px;}
+  .chat-ft{padding:.6rem;gap:.5rem;}
+
+  /* PHOTOS: 1 column grid */
+  .photo-grid{grid-template-columns:1fr;gap:.8rem;}
+  .photo-add{min-height:120px;}
+
+  /* CLIENT CARDS: stack info */
+  .client-card{padding:.85rem;gap:.7rem;flex-wrap:wrap;}
+  .client-info{min-width:0;flex:1 1 60%;}
+  .client-name{font-size:.95rem;}
+  .client-detail{font-size:.46rem;word-break:break-word;}
+  .client-right{gap:.4rem;flex-wrap:wrap;}
+
+  /* BUDGET CARDS */
+  .budget-card{padding:1rem;}
+  .budget-top{flex-direction:column;gap:.5rem;}
+  .budget-actions{flex-wrap:wrap;}
+  .budget-actions .btn{flex:1;text-align:center;}
+  .budget-row{font-size:.88rem;}
+  .budget-total{font-size:1rem;}
+
+  /* CALENDAR SYNC: single column */
+  .btn-cal-sync{padding:.9rem .6rem;font-size:.82rem;}
+  .btn-cal-sync span:first-child{font-size:1.1rem;}
+  .synced-cal{flex-wrap:wrap;gap:.5rem;padding:.6rem .7rem;}
+  .synced-cal-name{font-size:.85rem;}
+  .synced-cal-url{font-size:.42rem;}
+
+  /* MODAL: nearly full-screen on mobile */
+  .modal{width:96%;max-width:96vw;max-height:92vh;}
+  .modal-hd{padding:.9rem 1rem;}
+  .modal-hd h3{font-size:1.05rem;}
+  .modal-body{padding:1rem;}
+  .modal-ft{padding:.8rem 1rem;flex-wrap:wrap;}
+  .modal-ft .btn{flex:1;text-align:center;min-height:42px;}
+
+  /* AUTH */
+  .auth-box{padding:1.2rem;width:100%;max-width:100vw;}
+  .auth-brand{font-size:1.8rem;}
+  .fl input{padding:.85rem 1rem;font-size:1rem;}
+  .abtn{padding:.85rem;font-size:1rem;min-height:48px;}
+  .abtn-alt{padding:.75rem;font-size:.52rem;min-height:44px;}
+
+  /* NOTIFICATIONS: wider on mobile */
+  .notif{left:1rem;right:1rem;bottom:74px;max-width:none;}
+
+  /* UPLOAD: bigger touch zones */
+  .upload-zone{padding:1.2rem;}
+  .ref-thumb{width:55px;height:55px;}
+  .ref-add{width:55px;height:55px;}
+
+  /* OVERVIEW CARDS */
+  .overview-cards-grid{grid-template-columns:1fr;}
+
+  /* CAL SYNC */
+  .cal-sync-grid{grid-template-columns:1fr;gap:.5rem;}
+
+  /* INFO BANNER */
+  .info-banner{font-size:.50rem;padding:.75rem .9rem;line-height:1.6;}
+
+  /* Inline grids from JS views */
+  div[style*="grid-template-columns: 1fr 1fr"]{grid-template-columns:1fr !important;}
+  div[style*="grid-template-columns:1fr 1fr"]{grid-template-columns:1fr !important;}
+  div[style*="grid-template-columns: 1fr 1fr 1fr"]{grid-template-columns:1fr !important;}
+  div[style*="grid-template-columns:1fr 1fr 1fr"]{grid-template-columns:1fr !important;}
+
+  /* Table action cells */
+  td[style*="display:flex"]{gap:.25rem !important;flex-wrap:wrap;}
+
+  /* Prevent horizontal overflow */
+  body{overflow-x:hidden;}
+  .main{overflow-x:hidden;}
+}
+
+/* Small phones */
+@media(max-width:380px){
+  .nav-item{font-size:.6rem;padding:.5rem .25rem;}
+  .nav-item svg{width:16px;height:16px;}
+  .stat-row.cols4,.stat-row.cols3{grid-template-columns:1fr;}
+  .stat-val{font-size:1.8rem;}
+  .main{padding:.6rem;}
+  .slots{grid-template-columns:repeat(2,1fr);}
+}
+</style>
+</head>
+<body>
+
+<!-- AUTH -->
+<div id="auth">
+  <div class="auth-box">
+    <div class="auth-brand"><b>V</b>ERME<b>S</b>ET</div>
+    <div class="auth-label">Portal · Templo Tattoo · Campo Grande MS</div>
+    <div class="auth-tabs">
+      <button class="atab on" onclick="authTab('login',this)">Entrar</button>
+      <button class="atab" onclick="authTab('register',this)">Criar conta</button>
+    </div>
+    <div id="ap-login" class="apanel on">
+      <div class="fl"><label>Email</label><input id="l-email" type="email" value="cliente@demo.com"/></div>
+      <div class="fl"><label>Palavra-passe</label><input id="l-pass" type="password" value="demo123"/></div>
+      <button class="abtn" onclick="doLogin()">ENTRAR</button>
+      <div class="ahint">Demo: <span>cliente@demo.com / demo123</span></div>
+      <div class="asep"><span>ou</span></div>
+      <button class="abtn-alt" onclick="doAdmin()">&#9889; ENTRAR COMO ARTISTA &mdash; DIEGO</button>
+    </div>
+    <div id="ap-register" class="apanel">
+      <div class="fl"><label>Nome completo</label><input id="r-name" type="text" placeholder="O teu nome"/></div>
+      <div class="fl"><label>Email</label><input id="r-email" type="email" placeholder="email@exemplo.com"/></div>
+      <div class="fl"><label>WhatsApp</label><input id="r-phone" type="tel" placeholder="(67) 99999-9999"/></div>
+      <div class="fl"><label>Palavra-passe</label><input id="r-pass" type="password" placeholder="Mínimo 6 caracteres"/></div>
+      <button class="abtn" onclick="doRegister()">CRIAR CONTA</button>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+<div class="mobile-topbar" id="mobile-topbar">
+  <div class="sb-name"><b>V</b>ERME<b>S</b>ET</div>
+  <div class="mobile-topbar-right">
+    <div class="sb-role" id="mob-role" style="margin:0;">Portal do Cliente</div>
+    <div class="ava ava-client" id="mob-ava">C</div>
+    <button class="btn-logout" onclick="doLogout()" style="padding:.3rem .6rem;font-size:.46rem;">Sair</button>
+  </div>
+</div>
+<div class="shell">
+  <aside class="sb">
+    <div class="sb-brand">
+      <div class="sb-name"><b>V</b>ERME<b>S</b>ET</div>
+      <div class="sb-role" id="sb-role">Portal do Cliente</div>
+    </div>
+    <nav class="sb-nav" id="sb-nav"></nav>
+    <div class="sb-user">
+      <div class="sb-user-row">
+        <div class="ava ava-client" id="sb-ava">C</div>
+        <div>
+          <div class="sb-uname" id="sb-uname">—</div>
+          <div class="sb-email" id="sb-email">—</div>
+        </div>
+      </div>
+      <button class="btn-logout" onclick="doLogout()">Sair da conta</button>
+    </div>
+  </aside>
+  <main class="main" id="main-content"></main>
+</div>
+</div>
+
+<!-- NOTIFICATION -->
+<div class="notif" id="notif">
+  <div class="notif-title" id="notif-title"><span style="color:var(--mg);">V</span>ERME<span style="color:var(--mg);">SET</span></div>
+  <div class="notif-msg" id="notif-msg"></div>
+</div>
+
+<!-- MODAL SESSAO -->
+<div class="modal-overlay" id="modal-session" onclick="closeModal(event,'modal-session')">
+  <div class="modal">
+    <div class="modal-hd"><h3>Nova Sessão</h3><button class="modal-close" onclick="closeModalId('modal-session')">&#215;</button></div>
+    <div class="modal-body">
+      <div class="form-grid g2">
+        <div class="ff"><label>Cliente</label><select><option>Demo Cliente</option><option>Ana Silva</option><option>Carlos Lima</option><option>Rafaela Costa</option></select></div>
+        <div class="ff"><label>Data</label><input type="date"/></div>
+        <div class="ff"><label>Hora</label><input type="time" value="14:00"/></div>
+        <div class="ff"><label>Duração</label><select><option>1h</option><option>2h</option><option>3h</option><option selected>4h</option><option>Full day</option></select></div>
+        <div class="ff"><label>Estilo</label><select><option>Blackwork</option><option>Realismo</option><option>Dark Art</option><option>Fine Line</option><option>Cover Up</option><option>Sleeve</option></select></div>
+        <div class="ff"><label>Valor (R$)</label><input type="number" placeholder="0"/></div>
+        <div class="ff span2"><label>Notas</label><textarea rows="2" placeholder="Observações..."></textarea></div>
+      </div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn btn-ghost" onclick="closeModalId('modal-session')">Cancelar</button>
+      <button class="btn btn-mg" onclick="saveSession()">GUARDAR</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL ORCAMENTO -->
+<div class="modal-overlay" id="modal-budget" onclick="closeModal(event,'modal-budget')">
+  <div class="modal">
+    <div class="modal-hd"><h3>Novo Orçamento</h3><button class="modal-close" onclick="closeModalId('modal-budget')">&#215;</button></div>
+    <div class="modal-body">
+      <div class="form-grid g2">
+        <div class="ff"><label>Cliente</label><select><option>Demo Cliente</option><option>Ana Silva</option><option>Carlos Lima</option></select></div>
+        <div class="ff"><label>Projecto</label><input type="text" placeholder="ex: Blackwork Sleeve"/></div>
+        <div class="ff span2"><label>Descrição</label><textarea rows="2" placeholder="Detalhes do projecto..."></textarea></div>
+      </div>
+      <div class="sec-div"><div class="sec-div-txt">Itens</div><div class="sec-div-line"></div></div>
+      <div id="budget-items">
+        <div style="display:grid;grid-template-columns:1fr 110px 30px;gap:.5rem;margin-bottom:.5rem;">
+          <input style="background:var(--card);border:1px solid var(--border);color:var(--txt);padding:.6rem .8rem;font-size:.92rem;outline:none;" placeholder="Descrição da sessão"/>
+          <input type="number" style="background:var(--card);border:1px solid var(--border);color:var(--txt);padding:.6rem .8rem;font-size:.92rem;outline:none;" placeholder="R$"/>
+          <button class="btn btn-ghost btn-xs" onclick="this.parentElement.remove()" style="padding:.3rem;">&#215;</button>
+        </div>
+      </div>
+      <button class="btn btn-ghost btn-sm" style="margin-top:.4rem;" onclick="addBudgetRow()">+ Item</button>
+    </div>
+    <div class="modal-ft">
+      <button class="btn btn-ghost" onclick="closeModalId('modal-budget')">Cancelar</button>
+      <button class="btn btn-mg" onclick="closeModalId('modal-budget');toast('Orçamento enviado ao cliente!')">ENVIAR</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL FOTOS -->
+<div class="modal-overlay" id="modal-photos" onclick="closeModal(event,'modal-photos')">
+  <div class="modal">
+    <div class="modal-hd"><h3>Adicionar Fotos</h3><button class="modal-close" onclick="closeModalId('modal-photos')">&#215;</button></div>
+    <div class="modal-body">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem;">
+        <div>
+          <div style="font-family:'Space Mono',monospace;font-size:.50rem;letter-spacing:.2em;color:var(--muted);text-transform:uppercase;margin-bottom:.4rem;">ANTES</div>
+          <label class="upload-zone" style="height:110px;">
+            <input type="file" accept="image/*" style="display:none;" onchange="photoPreview(this,'pv-before')"/>
+            <span class="upload-zone-ico" style="font-size:1.3rem;">&#128247;</span>
+            <span class="upload-zone-txt">Seleccionar</span>
+          </label>
+          <div class="upload-preview-wrap" id="pv-before" style="margin-top:.3rem;"></div>
+        </div>
+        <div>
+          <div style="font-family:'Space Mono',monospace;font-size:.50rem;letter-spacing:.2em;color:var(--mg);text-transform:uppercase;margin-bottom:.4rem;">DEPOIS</div>
+          <label class="upload-zone" style="height:110px;border-color:rgba(232,24,106,.3);">
+            <input type="file" accept="image/*" style="display:none;" onchange="photoPreview(this,'pv-after')"/>
+            <span class="upload-zone-ico" style="font-size:1.3rem;">&#10024;</span>
+            <span class="upload-zone-txt">Seleccionar</span>
+          </label>
+          <div class="upload-preview-wrap" id="pv-after" style="margin-top:.3rem;"></div>
+        </div>
+      </div>
+      <div class="ff"><label>Sessão</label><select><option>Blackwork Skull — 15 Jan 2026</option><option>Realismo Retrato — 08 Fev 2026</option><option>Fine Line Rosas — 01 Mar 2026</option></select></div>
+      <div class="ff" style="margin-top:.8rem;"><label>Notas</label><input type="text" placeholder="ex: 2 semanas após sessão"/></div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn btn-ghost" onclick="closeModalId('modal-photos')">Cancelar</button>
+      <button class="btn btn-mg" onclick="closeModalId('modal-photos');toast('Fotos guardadas!')">GUARDAR</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL PROPOR DATA -->
+<div class="modal-overlay" id="modal-propose" onclick="closeModal(event,'modal-propose')">
+  <div class="modal">
+    <div class="modal-hd"><h3>Propor Data ao Cliente</h3><button class="modal-close" onclick="closeModalId('modal-propose')">&#215;</button></div>
+    <div class="modal-body">
+      <div class="form-grid g2">
+        <div class="ff"><label>Data proposta</label><input type="date"/></div>
+        <div class="ff"><label>Hora</label><input type="time" value="14:00"/></div>
+        <div class="ff span2"><label>Mensagem</label><textarea rows="3" placeholder="ex: Tenho disponibilidade a 5 de Abril às 14h..."></textarea></div>
+      </div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn btn-ghost" onclick="closeModalId('modal-propose')">Cancelar</button>
+      <button class="btn btn-mg" onclick="closeModalId('modal-propose');toast('Proposta enviada!')">ENVIAR</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL REVISAO -->
+<div class="modal-overlay" id="modal-revision" onclick="closeModal(event,'modal-revision')">
+  <div class="modal">
+    <div class="modal-hd"><h3>Pedir Revisão de Orçamento</h3><button class="modal-close" onclick="closeModalId('modal-revision')">&#215;</button></div>
+    <div class="modal-body">
+      <div class="ff"><label>O que gostarias de alterar?</label><textarea rows="4" placeholder="ex: Gostaria de dividir em mais sessões..."></textarea></div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn btn-ghost" onclick="closeModalId('modal-revision')">Cancelar</button>
+      <button class="btn btn-mg" onclick="closeModalId('modal-revision');toast('Pedido de revisão enviado!')">ENVIAR</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── DATA ──
+var USERS = { 'cliente@demo.com': { pass:'demo123', name:'Demo Cliente', role:'client' } };
+var SESSIONS = [
+  {id:1,date:'15 Jan 2026',style:'Blackwork Skull',body:'Ombro D.',dur:'3h',val:450,status:'done'},
+  {id:2,date:'08 Fev 2026',style:'Realismo Retrato',body:'Antebraço E.',dur:'4h',val:600,status:'done'},
+  {id:3,date:'01 Mar 2026',style:'Fine Line Rosas',body:'Tornozelo',dur:'2h',val:300,status:'done'},
+  {id:4,date:'28 Mar 2026',style:'Blackwork Sleeve',body:'Braço D.',dur:'4h',val:700,status:'confirmed'},
+  {id:5,date:'15 Abr 2026',style:'Realismo Back',body:'Costas',dur:'3h',val:null,status:'pending'}
+];
+var ADMIN_SESSIONS = [
+  {client:'Ana Silva',date:'25 Mar',time:'10:00',style:'Blackwork',dur:'3h',val:450,status:'confirmed'},
+  {client:'Carlos Lima',date:'26 Mar',time:'14:00',style:'Realismo',dur:'4h',val:700,status:'confirmed'},
+  {client:'Demo Cliente',date:'28 Mar',time:'14:00',style:'Blackwork Sleeve',dur:'4h',val:700,status:'confirmed'},
+  {client:'Thiago M.',date:'02 Abr',time:'11:00',style:'Dark Art',dur:'5h',val:900,status:'pending'}
+];
+var CLIENTS = [
+  {name:'Ana Silva',sessions:3,total:1350,next:'25 Mar',av:'A',color:'#e8186a',tag:'VIP'},
+  {name:'Carlos Lima',sessions:2,total:1200,next:'26 Mar',av:'C',color:'#c9a84c',tag:'Regular'},
+  {name:'Demo Cliente',sessions:3,total:1350,next:'28 Mar',av:'D',color:'#2980b9',tag:'VIP'},
+  {name:'Rafaela Costa',sessions:4,total:2100,next:'—',av:'R',color:'#27ae60',tag:'VIP'},
+  {name:'Maria Fernanda',sessions:0,total:0,next:'—',av:'M',color:'#8e44ad',tag:'Novo'},
+  {name:'Joao Pedro',sessions:1,total:600,next:'—',av:'J',color:'#e67e22',tag:'Regular'}
+];
+var PENDING = [
+  {name:'Maria Fernanda',time:'ha 2h',style:'Fine Line',pref:'Abril'},
+  {name:'Joao Pedro',time:'ha 5h',style:'Realismo',pref:'Marco'}
+];
+var MONTHS = ['Janeiro','Fevereiro','Marco','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+var DOW = ['D','S','T','Q','Q','S','S'];
+var REPLIES = ['Recebido!','Claro, sem problema!','Confirmado!','Vejo isso hoje.','Ok! Qualquer coisa avisa.'];
+var ICONS = {
+  grid:    '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>',
+  calendar:'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>',
+  clock:   '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
+  money:   '<svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>',
+  camera:  '<svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>',
+  chat:    '<svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+  users:   '<svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>'
+};
+var State = { role:null, user:null, view:null, calDate:new Date(2026,2,1), calAdminDate:new Date(2026,2,1), selectedSlot:null, selectedDate:null, chatUser:'Demo Cliente' };
+
+// ── AUTH ──
+function authTab(id, el) {
+  document.querySelectorAll('.atab').forEach(function(t){ t.classList.remove('on'); });
+  document.querySelectorAll('.apanel').forEach(function(p){ p.classList.remove('on'); });
+  el.classList.add('on');
+  document.getElementById('ap-'+id).classList.add('on');
+}
+function doLogin() {
+  var email = document.getElementById('l-email').value.trim();
+  var pass  = document.getElementById('l-pass').value;
+  var u = USERS[email];
+  if (u && u.pass === pass) { enterApp(u.role, u.name, email); }
+  else { toast('Email ou palavra-passe incorrectos.', 'Erro'); }
+}
+function doAdmin() { enterApp('admin','Diego Vermeset','vermeset@templo.art'); }
+function doRegister() {
+  var name  = document.getElementById('r-name').value.trim();
+  var email = document.getElementById('r-email').value.trim();
+  var pass  = document.getElementById('r-pass').value;
+  if (!name||!email||!pass) { toast('Preenche todos os campos.','Atencao'); return; }
+  USERS[email] = { pass:pass, name:name, role:'client' };
+  enterApp('client', name, email);
+}
+function enterApp(role, name, email) {
+  State.role = role; State.user = { name:name, email:email };
+  document.getElementById('auth').style.display = 'none';
+  document.getElementById('app').style.display  = 'block';
+  document.getElementById('sb-uname').textContent = name;
+  document.getElementById('sb-email').textContent  = email;
+  var ava = document.getElementById('sb-ava');
+  ava.textContent = name[0].toUpperCase();
+  ava.className   = 'ava ' + (role==='admin' ? 'ava-admin' : 'ava-client');
+  document.getElementById('sb-role').textContent = role==='admin' ? 'Painel do Artista' : 'Portal do Cliente';
+  document.getElementById('sb-role').className   = 'sb-role' + (role==='admin' ? ' admin-role' : '');
+  var mobRole = document.getElementById('mob-role');
+  var mobAva  = document.getElementById('mob-ava');
+  if (mobRole) { mobRole.textContent = role==='admin' ? 'Artista' : 'Cliente'; mobRole.className = 'sb-role' + (role==='admin' ? ' admin-role' : ''); }
+  if (mobAva)  { mobAva.textContent = name[0].toUpperCase(); mobAva.className = 'ava ' + (role==='admin' ? 'ava-admin' : 'ava-client'); }
+  buildNav();
+  navigate(role==='admin' ? 'a-overview' : 'c-overview');
+}
+function doLogout() {
+  State.role=null; State.user=null;
+  document.getElementById('app').style.display  = 'none';
+  document.getElementById('auth').style.display = 'flex';
+}
+
+// ── NAV ──
+var CLIENT_NAV = [
+  {section:'Menu'},
+  {id:'c-overview',label:'Visao Geral',icon:'grid'},
+  {id:'c-book',label:'Agendar Sessao',icon:'calendar'},
+  {id:'c-sessions',label:'Minhas Sessoes',icon:'clock'},
+  {id:'c-budget',label:'Orcamentos',icon:'money'},
+  {id:'c-photos',label:'Fotos Antes/Depois',icon:'camera'},
+  {id:'c-chat',label:'Chat com Diego',icon:'chat'}
+];
+var ADMIN_NAV = [
+  {section:'Gestao'},
+  {id:'a-overview',label:'Dashboard',icon:'grid'},
+  {id:'a-agenda',label:'Agenda',icon:'calendar'},
+  {id:'a-clients',label:'Clientes',icon:'users'},
+  {id:'a-budgets',label:'Orcamentos',icon:'money'},
+  {id:'a-gallery',label:'Galeria',icon:'camera'},
+  {id:'a-messages',label:'Mensagens',icon:'chat',badge:3}
+];
+function buildNav() {
+  var items = State.role==='admin' ? ADMIN_NAV : CLIENT_NAV;
+  var nav = document.getElementById('sb-nav');
+  nav.innerHTML = '';
+  items.forEach(function(item) {
+    if (item.section) {
+      var s = document.createElement('div'); s.className='sb-section'; s.textContent=item.section; nav.appendChild(s);
+    } else {
+      var d = document.createElement('div'); d.className='nav-item'; d.id='nav-'+item.id;
+      d.innerHTML = (ICONS[item.icon]||'') + item.label + (item.badge ? '<span class="nav-badge">'+item.badge+'</span>' : '');
+      d.onclick = (function(id){ return function(){ navigate(id); }; })(item.id);
+      nav.appendChild(d);
+    }
+  });
+}
+function navigate(viewId) {
+  State.view = viewId;
+  document.querySelectorAll('.nav-item').forEach(function(n){ n.classList.remove('on'); });
+  var ni = document.getElementById('nav-'+viewId);
+  if (ni) ni.classList.add('on');
+  renderView(viewId);
+}
+
+// ── VIEWS ──
+function renderView(id) {
+  var mc = document.getElementById('main-content');
+  var map = { 'c-overview':vCO,'c-book':vCB,'c-sessions':vCS,'c-budget':vCBudget,'c-photos':vCP,'c-chat':vCChat,'a-overview':vAO,'a-agenda':vAA,'a-clients':vAC,'a-budgets':vABudgets,'a-gallery':vAG,'a-messages':vAM };
+  if (map[id]) { mc.innerHTML=map[id](); bindView(id); }
+}
+
+function vCO() {
+  var n = State.user.name.split(' ')[0];
+  return '<div class="ph ph-row"><div><div class="ph-title">Ola, '+n+' &#128075;</div><div class="ph-sub">Portal do cliente</div></div><button class="btn btn-mg" onclick="navigate(\'c-book\')">+ AGENDAR</button></div>'
+  +'<div class="stat-row cols4"><div class="stat"><div class="stat-val">3</div><div class="stat-lbl">Sessoes realizadas</div><span class="stat-trend up">+1</span></div>'
+  +'<div class="stat"><div class="stat-val">1</div><div class="stat-lbl">Proxima marcacao</div><span class="stat-trend info">28 Mar</span></div>'
+  +'<div class="stat"><div class="stat-val">R$1.350</div><div class="stat-lbl">Total investido</div><span class="stat-trend up">VIP</span></div>'
+  +'<div class="stat"><div class="stat-val">2</div><div class="stat-lbl">Orcamentos ativos</div><span class="stat-trend warn">1 aguarda</span></div></div>'
+  +'<div class="card"><div class="card-hd"><div class="card-title">Proximas Sessoes</div><button class="btn btn-ghost btn-sm" onclick="navigate(\'c-sessions\')">Ver todas</button></div>'
+  +'<div class="card-body np"><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Data</th><th>Estilo</th><th>Local</th><th>Duracao</th><th>Status</th></tr></thead>'
+  +'<tbody><tr><td>28 Mar 2026</td><td>Blackwork Sleeve</td><td>Braco D.</td><td>4h</td><td><span class="tag tag-green">Confirmado</span></td></tr>'
+  +'<tr><td>15 Abr 2026</td><td>Realismo Back</td><td>Costas</td><td>3h</td><td><span class="tag tag-amber">Pendente</span></td></tr>'
+  +'</tbody></table></div></div></div>'
+  +'<div class="overview-cards-grid">'
+  +'<div class="card"><div class="card-hd"><div class="card-title">Orcamento Pendente</div><button class="btn btn-ghost btn-sm" onclick="navigate(\'c-budget\')">Ver</button></div>'
+  +'<div class="card-body"><div style="font-weight:600;">#ORC-2026-003 Blackwork Sleeve</div>'
+  +'<div style="font-family:\'Space Mono\',monospace;font-size:.50rem;color:var(--muted);margin:.3rem 0 .8rem;">Enviado 18 Mar 2026</div>'
+  +'<div style="font-family:\'Bebas Neue\',sans-serif;font-size:1.6rem;color:var(--mg);">R$ 1.925</div>'
+  +'<div style="display:flex;gap:.5rem;margin-top:.8rem;">'
+  +'<button class="btn btn-green btn-sm" onclick="toast(\'Orcamento aprovado!\')">APROVAR</button>'
+  +'<button class="btn btn-ghost btn-sm" onclick="openModalId(\'modal-revision\')">Revisao</button></div></div></div>'
+  +'<div class="card"><div class="card-hd"><div class="card-title">Ultima Mensagem</div><button class="btn btn-ghost btn-sm" onclick="navigate(\'c-chat\')">Chat</button></div>'
+  +'<div class="card-body"><div style="display:flex;gap:.7rem;"><div class="ava ava-admin" style="width:28px;height:28px;font-size:.72rem;flex-shrink:0;">D</div>'
+  +'<div><div style="font-size:.93rem;">Sessao confirmada para quinta as 14h. Traz as referencias!</div>'
+  +'<div style="font-family:\'Space Mono\',monospace;font-size:.46rem;color:var(--muted);margin-top:.25rem;">Diego · ha 2h</div></div></div>'
+  +'<button class="btn btn-ghost btn-sm" style="width:100%;margin-top:.9rem;" onclick="navigate(\'c-chat\')">RESPONDER</button></div></div></div>';
+}
+
+function vCS() {
+  var rows = SESSIONS.map(function(s) {
+    var tag = s.status==='done'?'<span class="tag tag-green">Concluido</span>':s.status==='confirmed'?'<span class="tag tag-blue">Confirmado</span>':'<span class="tag tag-amber">Pendente</span>';
+    var val = s.val?'R$ '+s.val:'—';
+    var act = s.status==='done'?'<button class="btn btn-ghost btn-xs" onclick="navigate(\'c-photos\')">Fotos</button>':s.status==='pending'?'<button class="btn btn-red btn-xs" onclick="cancelSess('+s.id+')">Cancelar</button>':'<button class="btn btn-ghost btn-xs">Detalhes</button>';
+    return '<tr><td>'+s.date+'</td><td>'+s.style+'</td><td>'+s.body+'</td><td>'+s.dur+'</td><td>'+val+'</td><td>'+tag+'</td><td>'+act+'</td></tr>';
+  }).join('');
+  return '<div class="ph ph-row"><div><div class="ph-title">Minhas Sessoes</div><div class="ph-sub">Historico completo</div></div><button class="btn btn-mg" onclick="navigate(\'c-book\')">+ NOVA</button></div>'
+  +'<div class="stat-row cols3"><div class="stat"><div class="stat-val">3</div><div class="stat-lbl">Concluidas</div></div><div class="stat"><div class="stat-val">1</div><div class="stat-lbl">Confirmadas</div></div><div class="stat"><div class="stat-val">R$1.350</div><div class="stat-lbl">Total pago</div></div></div>'
+  +'<div class="card"><div class="card-hd"><div class="card-title">Todas as sessoes</div></div><div class="card-body np"><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Data</th><th>Estilo</th><th>Local</th><th>Dur.</th><th>Valor</th><th>Status</th><th></th></tr></thead><tbody>'+rows+'</tbody></table></div></div></div>';
+}
+
+function vCBudget() {
+  return '<div class="ph ph-row"><div><div class="ph-title">Orcamentos</div><div class="ph-sub">Propostas de valor</div></div><button class="btn btn-ghost" onclick="toast(\'Pedido enviado!\')">+ SOLICITAR</button></div>'
+  +'<div class="budget-card"><div class="budget-top"><div><div class="budget-ref">#ORC-2026-003 Blackwork Sleeve</div><div class="budget-date">Enviado: 18 Mar 2026</div></div><span class="tag tag-amber">Aguarda aprovacao</span></div>'
+  +'<div class="budget-row"><span>Sessao 1 — Esboco e contorno (4h)</span><span>R$ 700</span></div>'
+  +'<div class="budget-row"><span>Sessao 2 — Preenchimento (4h)</span><span>R$ 700</span></div>'
+  +'<div class="budget-row"><span>Sessao 3 — Detalhes finais (3h)</span><span>R$ 525</span></div>'
+  +'<div class="budget-total"><span>Total estimado</span><span class="budget-total-v">R$ 1.925</span></div>'
+  +'<div class="budget-actions"><button class="btn btn-green" onclick="toast(\'Orcamento aprovado!\')">APROVAR</button><button class="btn btn-amber" onclick="openModalId(\'modal-revision\')">Revisao</button></div></div>'
+  +'<div class="budget-card"><div class="budget-top"><div><div class="budget-ref">#ORC-2026-001 Realismo Retrato</div><div class="budget-date">Enviado: 01 Fev 2026</div></div><span class="tag tag-green">Aprovado</span></div>'
+  +'<div class="budget-row"><span>Sessao unica (4h)</span><span>R$ 600</span></div>'
+  +'<div class="budget-total"><span>Total</span><span class="budget-total-v">R$ 600</span></div></div>';
+}
+
+function vCP() {
+  return '<div class="ph ph-row"><div><div class="ph-title">Fotos Antes e Depois</div><div class="ph-sub">Registo visual do processo</div></div><button class="btn btn-mg" onclick="openModalId(\'modal-photos\')">+ ADICIONAR</button></div>'
+  +'<div class="info-banner"><strong>Privacidade:</strong> As tuas fotos sao visiveis apenas para ti e para o Diego.</div>'
+  +'<div class="photo-grid">'
+  +'<div class="photo-card"><div class="ba-pair"><div class="ba-half"><span class="ba-lbl before">ANTES</span><span class="ba-ico">&#128247;</span></div><div class="ba-div"></div><div class="ba-half"><span class="ba-lbl after">DEPOIS</span><span class="ba-ico">&#10024;</span></div></div>'
+  +'<div class="photo-meta"><div class="photo-session">Blackwork Skull · Ombro D.</div><div class="photo-date">15 Jan 2026</div><button class="btn btn-ghost btn-sm" style="width:100%;margin-top:.6rem;" onclick="openModalId(\'modal-photos\')">+ Adicionar fotos</button></div></div>'
+  +'<div class="photo-card"><div class="ba-pair"><div class="ba-half" style="background:#151212;"><span class="ba-lbl before">ANTES</span></div><div class="ba-div"></div><div class="ba-half" style="background:#1a1010;"><span class="ba-lbl after">DEPOIS</span></div></div>'
+  +'<div class="photo-meta"><div class="photo-session">Realismo Retrato · Antebraco E.</div><div class="photo-date">08 Fev 2026</div></div></div>'
+  +'<button class="photo-add" onclick="openModalId(\'modal-photos\')"><div class="photo-add-inner"><span class="photo-add-ico">+</span><span class="photo-add-txt">Nova sessao</span></div></button></div>';
+}
+
+function vCChat() {
+  return '<div class="ph"><div class="ph-title">Chat com Diego</div><div class="ph-sub">Mensagens diretas · Templo Tattoo</div></div>'
+  +'<div class="chat-shell" style="grid-template-columns:1fr;"><div class="chat-window" style="height:500px;">'
+  +'<div class="chat-hd"><div class="ava ava-admin" style="width:28px;height:28px;font-size:.72rem;">D</div><div><div class="chat-hd-name">Diego Vermeset</div><div class="chat-hd-status">&#9679; Online</div></div></div>'
+  +'<div class="chat-msgs" id="client-msgs">'
+  +'<div class="msg in"><div class="msg-b">Ola! Bem-vindo ao portal. Como posso ajudar?</div><div class="msg-t">Diego · 10:30</div></div>'
+  +'<div class="msg out"><div class="msg-b">Oi Diego! Tenho duvidas sobre a sessao de quinta.</div><div class="msg-t">Tu · 10:32</div></div>'
+  +'<div class="msg in"><div class="msg-b">Confirmado para as 14h. Traz referencias!</div><div class="msg-t">Diego · 10:35</div></div>'
+  +'</div>'
+  +'<div class="chat-ft"><input class="chat-input" id="client-chat-in" placeholder="Escreve uma mensagem..." onkeydown="if(event.key===\'Enter\')sendMsg(\'client\')"/>'
+  +'<button class="chat-send" onclick="sendMsg(\'client\')">ENVIAR</button></div>'
+  +'</div></div>';
+}
+
+function vCB() {
+  var times = ['09:00','10:00','11:00','13:00','14:00','15:00','16:00','17:00','18:00'];
+  var taken = [1,3,6];
+  var sHtml = times.map(function(t,i){ var tk=taken.indexOf(i)>=0; return '<button class="slot'+(tk?' taken':'')+'"'+(tk?' disabled':'')+' onclick="pickSlot(this,\''+t+'\')">'+(tk?'&#128274; Ocupado':t)+'</button>'; }).join('');
+  return '<div class="ph"><div class="ph-title">Agendar Sessao</div><div class="ph-sub">Escolhe data e hora</div></div>'
+  +'<div class="info-banner">&#128197; Horarios marcados como <strong>Ocupado</strong> nao estao disponiveis. Apenas horarios livres podem ser selecionados.</div>'
+  +'<div class="cal-grid-wrap"><div class="cal"><div class="cal-hd"><button class="cal-nav" onclick="calNav(\'client\',-1)">&#8249;</button><div class="cal-month" id="cal-c-label">—</div><button class="cal-nav" onclick="calNav(\'client\',1)">&#8250;</button></div><div class="cal-days" id="cal-c-grid"></div><div style="display:flex;gap:1rem;margin-top:.8rem;font-family:\'Space Mono\',monospace;font-size:.48rem;color:var(--muted);"><span style="display:flex;align-items:center;gap:.3rem;"><span style="display:inline-block;width:10px;height:2px;background:var(--amber);"></span> Dia com agenda cheia</span><span style="display:flex;align-items:center;gap:.3rem;"><span style="display:inline-block;width:10px;height:10px;background:var(--mg);border-radius:1px;"></span> Selecionado</span></div></div>'
+  +'<div class="slots-panel"><div class="slots-title">Horarios — <span id="sel-date-lbl" style="color:var(--mg);">seleciona uma data</span></div><div class="slots">'+sHtml+'</div><div style="font-family:\'Space Mono\',monospace;font-size:.46rem;color:var(--dim);margin-top:.8rem;">&#128274; = Horario nao disponivel</div></div></div>'
+  +'<div class="card"><div class="card-hd"><div class="card-title">Detalhes da Sessao</div></div><div class="card-body">'
+  +'<div class="form-grid g2"><div class="ff"><label>Estilo</label><select><option>Blackwork</option><option>Realismo</option><option>Dark Art</option><option>Fine Line</option><option>Cover Up</option></select></div>'
+  +'<div class="ff"><label>Tamanho</label><select><option>Pequeno</option><option>Medio</option><option>Grande</option><option>Projecto completo</option></select></div>'
+  +'<div class="ff"><label>Local do corpo</label><input type="text" placeholder="ex: antebraco esquerdo"/></div>'
+  +'<div class="ff"><label>Duracao estimada</label><select><option>1-2 horas</option><option>3-4 horas</option><option>Full day</option></select></div>'
+  +'<div class="ff span2"><label>Descricao da ideia</label><textarea rows="3" placeholder="Tema, referencias, cores..."></textarea></div></div>'
+  +'<div class="sec-div"><div class="sec-div-txt">Fotos de referencia</div><div class="sec-div-line"></div></div>'
+  +'<div class="ref-strip" id="ref-strip"><label class="ref-add" id="ref-add-btn"><input type="file" accept="image/*" multiple onchange="addRefs(this)"/><span class="ref-add-ico">+</span><span class="ref-add-txt">Refs</span></label></div>'
+  +'<div style="display:flex;gap:.7rem;margin-top:1.5rem;"><button class="btn btn-mg" onclick="submitBooking()">CONFIRMAR PEDIDO</button><button class="btn btn-ghost" onclick="navigate(\'c-sessions\')">Ver sessoes</button></div></div></div>';
+}
+
+function vAO() {
+  var rows = ADMIN_SESSIONS.map(function(s){
+    var tag = s.status==='confirmed'?'<span class="tag tag-blue">Confirmado</span>':'<span class="tag tag-amber">Pendente</span>';
+    return '<tr><td>'+s.client+'</td><td>'+s.date+'</td><td>'+s.time+'</td><td>'+s.style+'</td><td>'+s.dur+'</td><td>R$'+(s.val||'—')+'</td><td>'+tag+'</td>'
+    +'<td style="display:flex;gap:.3rem;"><button class="btn btn-ghost btn-xs" onclick="openModalId(\'modal-session\')">Editar</button><button class="btn btn-green btn-xs" onclick="toast(\'Concluido!\')">&#10003;</button></td></tr>';
+  }).join('');
+  var pend = PENDING.map(function(p){
+    return '<tr><td>'+p.name+'</td><td>'+p.time+'</td><td>'+p.style+'</td><td>'+p.pref+'</td>'
+    +'<td style="display:flex;gap:.3rem;"><button class="btn btn-green btn-xs" onclick="toast(\'Aprovado!\')">APROVAR</button><button class="btn btn-amber btn-xs" onclick="openModalId(\'modal-propose\')">Propor data</button></td></tr>';
+  }).join('');
+  return '<div class="ph ph-row"><div><div class="ph-title">Dashboard</div><div class="ph-sub">Visao geral · '+new Date().toLocaleDateString('pt-BR')+'</div></div><button class="btn btn-mg" onclick="openModalId(\'modal-session\')">+ NOVA SESSAO</button></div>'
+  +'<div class="stat-row cols4"><div class="stat"><div class="stat-val">12</div><div class="stat-lbl">Clientes ativos</div><span class="stat-trend up">+3</span></div>'
+  +'<div class="stat"><div class="stat-val">5</div><div class="stat-lbl">Sessoes este mes</div><span class="stat-trend up">+2</span></div>'
+  +'<div class="stat"><div class="stat-val">R$4.2K</div><div class="stat-lbl">Faturacao mes</div><span class="stat-trend up">+18%</span></div>'
+  +'<div class="stat"><div class="stat-val">3</div><div class="stat-lbl">Pedidos pendentes</div><span class="stat-trend warn">Atencao</span></div></div>'
+  +'<div class="card"><div class="card-hd"><div class="card-title">Sessoes desta semana</div><button class="btn btn-ghost btn-sm" onclick="navigate(\'a-agenda\')">Agenda completa</button></div>'
+  +'<div class="card-body np"><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Cliente</th><th>Data</th><th>Hora</th><th>Estilo</th><th>Dur.</th><th>Valor</th><th>Status</th><th>Accoes</th></tr></thead><tbody>'+rows+'</tbody></table></div></div></div>'
+  +'<div class="card"><div class="card-hd"><div class="card-title">Pedidos a aprovar</div><span class="tag tag-amber">'+PENDING.length+' pendentes</span></div>'
+  +'<div class="card-body np"><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Cliente</th><th>Pedido</th><th>Estilo</th><th>Data preferida</th><th>Accoes</th></tr></thead><tbody>'+pend+'</tbody></table></div></div></div>';
+}
+
+function vAA() {
+  var extra = [{client:'Rafaela Costa',date:'18 Mar',time:'10:00',style:'Dark Art',dur:'5h',val:900,status:'confirmed'},{client:'Thiago M.',date:'21 Mar',time:'14:00',style:'Blackwork',dur:'3h',val:525,status:'confirmed'}];
+  var all   = ADMIN_SESSIONS.concat(extra);
+  var rows  = all.map(function(s){ return '<tr><td>'+s.date+'</td><td>'+s.time+'</td><td>'+s.client+'</td><td>'+s.style+'</td><td>'+s.dur+'</td><td>R$'+(s.val||'—')+'</td><td>'+(s.status==='confirmed'?'<span class="tag tag-blue">Confirmado</span>':'<span class="tag tag-amber">Pendente</span>')+'</td><td><button class="btn btn-ghost btn-xs" onclick="openModalId(\'modal-session\')">Editar</button></td></tr>'; }).join('');
+  return '<div class="ph ph-row"><div><div class="ph-title">Agenda</div><div class="ph-sub">Gestao de horarios</div></div><button class="btn btn-mg" onclick="openModalId(\'modal-session\')">+ SESSAO</button></div>'
+  +'<div class="cal-grid-wrap"><div class="cal"><div class="cal-hd"><button class="cal-nav" onclick="calNav(\'admin\',-1)">&#8249;</button><div class="cal-month" id="cal-a-label">—</div><button class="cal-nav" onclick="calNav(\'admin\',1)">&#8250;</button></div><div class="cal-days" id="cal-a-grid"></div></div>'
+  +'<div class="slots-panel"><div class="slots-title">Sessoes do dia</div>'
+  +'<div style="display:flex;flex-direction:column;gap:.6rem;margin-top:.5rem;">'
+  +'<div style="background:var(--hover);border-left:3px solid var(--mg);padding:.75rem 1rem;"><div style="font-size:.93rem;font-weight:600;">14:00 — Demo Cliente</div><div style="font-family:\'Space Mono\',monospace;font-size:.50rem;color:var(--muted);margin-top:.15rem;">Blackwork Sleeve · 4h · R$700</div></div>'
+  +'<div style="background:var(--hover);border-left:3px solid var(--amber);padding:.75rem 1rem;"><div style="font-size:.93rem;font-weight:600;">19:00 — Bloqueado</div><div style="font-family:\'Space Mono\',monospace;font-size:.50rem;color:var(--muted);margin-top:.15rem;">Pessoal</div></div>'
+  +'<button class="btn btn-mg btn-sm" style="width:100%;margin-top:.3rem;" onclick="openModalId(\'modal-session\')">+ Adicionar</button></div></div></div>'
+  +'<div class="card"><div class="card-hd"><div class="card-title">Marco 2026 — Todas as sessoes</div></div><div class="card-body np"><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Data</th><th>Hora</th><th>Cliente</th><th>Estilo</th><th>Dur.</th><th>Valor</th><th>Status</th><th></th></tr></thead><tbody>'+rows+'</tbody></table></div></div></div>'
+  +'<div class="card" style="margin-top:1.2rem;"><div class="card-hd"><div class="card-title">&#128205; Sincronizar Calendario Externo</div></div><div class="card-body">'
+  +'<div style="margin-bottom:1rem;"><p style="font-size:.95rem;color:var(--muted);line-height:1.6;margin-bottom:.8rem;">Vincula a tua agenda do <strong style="color:var(--txt);">iPhone (Apple Calendar)</strong>, Google Calendar ou Outlook para ver os teus compromissos pessoais junto com as sessoes de tattoo.</p></div>'
+  +'<div class="cal-sync-grid">'
+  +'<button class="btn-cal-sync" onclick="syncAppleCal()"><span style="font-size:1.3rem;">&#63743;</span><span>Apple Calendar</span><span class="cal-sync-hint">iCloud CalDAV</span></button>'
+  +'<button class="btn-cal-sync" onclick="syncGoogleCal()"><span style="font-size:1.3rem;">&#128197;</span><span>Google Calendar</span><span class="cal-sync-hint">Google API</span></button>'
+  +'<button class="btn-cal-sync" onclick="syncICS()"><span style="font-size:1.3rem;">&#128279;</span><span>URL ICS</span><span class="cal-sync-hint">Qualquer calendario</span></button>'
+  +'</div>'
+  +'<div id="cal-sync-form" style="display:none;">'
+  +'<div class="form-grid g2">'
+  +'<div class="ff"><label>URL do Calendario (ICS/CalDAV)</label><input type="url" id="ical-url" placeholder="https://p##-caldav.icloud.com/... ou webcal://"/></div>'
+  +'<div class="ff"><label>Nome do Calendario</label><input type="text" id="ical-name" placeholder="Ex: Pessoal, iPhone"/></div>'
+  +'</div>'
+  +'<div style="display:flex;gap:.6rem;margin-top:.8rem;"><button class="btn btn-mg" onclick="saveCalSync()">VINCULAR CALENDARIO</button><button class="btn btn-ghost" onclick="hideCalSync()">Cancelar</button></div></div>'
+  +'<div id="cal-synced-list">'
+  +'<div style="font-family:\'Space Mono\',monospace;font-size:.52rem;letter-spacing:.15em;color:var(--muted);text-transform:uppercase;margin-bottom:.6rem;">Calendarios vinculados</div>'
+  +'<div class="synced-cal"><div class="synced-cal-dot" style="background:var(--amber);"></div><div><div class="synced-cal-name">Pessoal (iPhone)</div><div class="synced-cal-url">iCloud CalDAV · Sincronizado</div></div><div style="margin-left:auto;display:flex;gap:.4rem;"><span class="tag tag-green" style="font-size:.42rem;">Ativo</span><button class="btn btn-ghost btn-xs" onclick="toast(\'Calendario desvinculado.\')">Remover</button></div></div>'
+  +'<div class="synced-cal"><div class="synced-cal-dot" style="background:var(--blue);"></div><div><div class="synced-cal-name">Vermeset Studio</div><div class="synced-cal-url">Google Calendar · Sincronizado</div></div><div style="margin-left:auto;display:flex;gap:.4rem;"><span class="tag tag-green" style="font-size:.42rem;">Ativo</span><button class="btn btn-ghost btn-xs" onclick="toast(\'Calendario desvinculado.\')">Remover</button></div></div>'
+  +'</div>'
+  +'<div style="margin-top:1rem;padding:.8rem;background:var(--hover);border-left:3px solid var(--amber);">'
+  +'<div style="font-size:.85rem;color:var(--txt);font-weight:600;margin-bottom:.3rem;">&#128161; Como vincular o iPhone</div>'
+  +'<ol style="font-size:.82rem;color:var(--muted);line-height:1.7;padding-left:1.2rem;">'
+  +'<li>No iPhone, va em <strong style="color:var(--txt);">Ajustes > Calendario > Contas</strong></li>'
+  +'<li>Copie o URL CalDAV da sua conta iCloud</li>'
+  +'<li>Cole o URL acima e clique em <strong style="color:var(--txt);">Vincular</strong></li>'
+  +'<li>Ou use: <code style="background:var(--card);padding:.15rem .4rem;font-size:.72rem;color:var(--mg);">webcal://p##-caldav.icloud.com/SEU_ID/calendars/</code></li>'
+  +'</ol></div>'
+  +'</div></div>';
+}
+
+function vAC() {
+  var cards = CLIENTS.map(function(c){
+    var cls = c.tag==='VIP'?'tag-green':c.tag==='Novo'?'tag-grey':'tag-amber';
+    return '<div class="client-card" onclick="toast(\'Perfil de '+c.name+'\')"><div class="ava" style="background:'+c.color+';color:var(--bg);width:38px;height:38px;font-size:.95rem;">'+c.av+'</div>'
+    +'<div class="client-info"><div class="client-name">'+c.name+'</div><div class="client-detail">'+c.sessions+' sessao(oes) · R$'+c.total+' total'+(c.next!=='—'?' · Prox: '+c.next:'')+'</div></div>'
+    +'<div class="client-right"><span class="tag '+cls+'">'+c.tag+'</span><button class="btn btn-ghost btn-xs" onclick="event.stopPropagation();navigate(\'a-messages\')">Chat</button></div></div>';
+  }).join('');
+  return '<div class="ph ph-row"><div><div class="ph-title">Clientes</div><div class="ph-sub">'+CLIENTS.length+' clientes registados</div></div></div>'
+  +'<div class="stat-row cols3"><div class="stat"><div class="stat-val">3</div><div class="stat-lbl">VIP</div></div><div class="stat"><div class="stat-val">2</div><div class="stat-lbl">Regulares</div></div><div class="stat"><div class="stat-val">1</div><div class="stat-lbl">Novos</div></div></div>'
+  +'<div class="client-list">'+cards+'</div>';
+}
+
+function vABudgets() {
+  return '<div class="ph ph-row"><div><div class="ph-title">Orcamentos</div><div class="ph-sub">Gestao de propostas</div></div><button class="btn btn-mg" onclick="openModalId(\'modal-budget\')">+ CRIAR</button></div>'
+  +'<div class="card"><div class="card-hd"><div class="card-title">Todos os orcamentos</div></div><div class="card-body np"><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Ref.</th><th>Cliente</th><th>Projecto</th><th>Valor</th><th>Data</th><th>Status</th><th>Accoes</th></tr></thead>'
+  +'<tbody><tr><td>#003</td><td>Demo Cliente</td><td>Blackwork Sleeve</td><td>R$1.925</td><td>18 Mar</td><td><span class="tag tag-amber">Aguarda</span></td><td style="display:flex;gap:.3rem;"><button class="btn btn-ghost btn-xs" onclick="toast(\'Reenviado!\')">Reenviar</button><button class="btn btn-ghost btn-xs" onclick="toast(\'PDF!\')">PDF</button></td></tr>'
+  +'<tr><td>#002</td><td>Carlos Lima</td><td>Back Piece</td><td>R$2.800</td><td>10 Mar</td><td><span class="tag tag-green">Aprovado</span></td><td><button class="btn btn-ghost btn-xs" onclick="toast(\'PDF!\')">PDF</button></td></tr>'
+  +'<tr><td>#001</td><td>Demo Cliente</td><td>Realismo Retrato</td><td>R$600</td><td>01 Fev</td><td><span class="tag tag-green">Aprovado</span></td><td><button class="btn btn-ghost btn-xs" onclick="toast(\'PDF!\')">PDF</button></td></tr>'
+  +'</tbody></table></div></div></div>';
+}
+
+function vAG() {
+  var itens = [{name:'Ana Silva',style:'Blackwork Skull',date:'25 Jan',body:'Ombro D.'},{name:'Rafaela Costa',style:'Dark Art',date:'18 Mar',body:'Costas'},{name:'Carlos Lima',style:'Realismo Retrato',date:'08 Fev',body:'Antebraco E.'}];
+  var cards = itens.map(function(c){
+    return '<div class="photo-card"><div class="ba-pair"><div class="ba-half"><span class="ba-lbl before">ANTES</span><span class="ba-ico">&#128247;</span></div><div class="ba-div"></div><div class="ba-half" style="background:#1a1010;"><span class="ba-lbl after">DEPOIS</span><span class="ba-ico">&#10024;</span></div></div>'
+    +'<div class="photo-meta"><div class="photo-session">'+c.name+' · '+c.style+'</div><div class="photo-date">'+c.date+' 2026 · '+c.body+'</div>'
+    +'<div style="display:flex;gap:.4rem;margin-top:.5rem;"><button class="btn btn-ghost btn-xs" onclick="openModalId(\'modal-photos\')">+ Fotos</button><button class="btn btn-mg btn-xs" onclick="toast(\'Portfolio!\')">Portfolio</button></div></div></div>';
+  }).join('');
+  return '<div class="ph ph-row"><div><div class="ph-title">Galeria</div><div class="ph-sub">Fotos antes e depois</div></div><button class="btn btn-mg" onclick="openModalId(\'modal-photos\')">+ FOTOS</button></div>'
+  +'<div class="photo-grid">'+cards+'<button class="photo-add" onclick="openModalId(\'modal-photos\')"><div class="photo-add-inner"><span class="photo-add-ico">+</span><span class="photo-add-txt">Novo registo</span></div></button></div>';
+}
+
+function vAM() {
+  var contacts = [{name:'Demo Cliente',av:'D',color:'#2980b9',preview:'Obrigado Diego!',unread:0},{name:'Ana Silva',av:'A',color:'#e8186a',preview:'Quando posso agendar?',unread:2},{name:'Carlos Lima',av:'C',color:'#c9a84c',preview:'Qual o valor do sleeve?',unread:1},{name:'Rafaela Costa',av:'R',color:'#27ae60',preview:'Adorei!',unread:0}];
+  var clist = contacts.map(function(c){ return '<div class="chat-contact '+(c.name===State.chatUser?'on':'')+'" onclick="adminChat(\''+c.name+'\',\''+c.av+'\',\''+c.color+'\',this)"><div class="chat-contact-av" style="background:'+c.color+';color:var(--bg);">'+c.av+'</div><div style="flex:1;overflow:hidden;"><div class="chat-contact-name">'+c.name+'</div><div class="chat-contact-preview">'+c.preview+'</div></div>'+(c.unread?'<span class="chat-contact-unread">'+c.unread+'</span>':'')+'</div>'; }).join('');
+  return '<div class="ph"><div class="ph-title">Mensagens</div><div class="ph-sub">Conversas com clientes</div></div>'
+  +'<button class="btn btn-ghost mob-chat-toggle" onclick="toggleMobChat()">&#9776; Ver Conversas ('+contacts.length+')</button>'
+  +'<div class="chat-shell"><div class="chat-list" id="chat-list-panel"><div class="chat-list-hd">Conversas ('+contacts.length+')<button class="btn btn-ghost btn-xs mob-chat-toggle" onclick="toggleMobChat()" style="margin-left:auto;">&#215; Fechar</button></div>'+clist+'</div>'
+  +'<div class="chat-window"><div class="chat-hd"><div class="ava" id="admin-chat-av" style="background:#2980b9;color:var(--bg);width:28px;height:28px;font-size:.72rem;">D</div><div><div class="chat-hd-name" id="admin-chat-name">Demo Cliente</div><div class="chat-hd-status">&#9679; Online</div></div></div>'
+  +'<div class="chat-msgs" id="admin-msgs"><div class="msg in"><div class="msg-b">Oi Diego! Quando e a minha sessao?</div><div class="msg-t">Demo Cliente · 10:30</div></div><div class="msg out"><div class="msg-b">Quinta as 14h!</div><div class="msg-t">Tu · 10:32</div></div></div>'
+  +'<div class="chat-ft"><input class="chat-input" id="admin-chat-in" placeholder="Responder..." onkeydown="if(event.key===\'Enter\')sendMsg(\'admin\')"/><button class="chat-send" onclick="sendMsg(\'admin\')">ENVIAR</button></div>'
+  +'</div></div>';
+}
+
+// ── BIND ──
+function bindView(id) {
+  if (id==='c-book')   buildCal('client');
+  if (id==='a-agenda') buildCal('admin');
+}
+
+// ── CALENDAR ──
+function buildCal(who) {
+  var d      = who==='client' ? State.calDate : State.calAdminDate;
+  var lbl    = document.getElementById(who==='client'?'cal-c-label':'cal-a-label');
+  var grid   = document.getElementById(who==='client'?'cal-c-grid':'cal-a-grid');
+  if (!lbl||!grid) return;
+  lbl.textContent = MONTHS[d.getMonth()]+' '+d.getFullYear();
+  grid.innerHTML = '';
+  DOW.forEach(function(dw){ var e=document.createElement('div');e.className='cal-dow';e.textContent=dw;grid.appendChild(e); });
+  var first  = new Date(d.getFullYear(),d.getMonth(),1).getDay();
+  var total  = new Date(d.getFullYear(),d.getMonth()+1,0).getDate();
+  var booked = [18,21,25,26,28];
+  for (var i=0;i<first;i++){ var e=document.createElement('div');e.className='cal-day empty';grid.appendChild(e); }
+  for (var i=1;i<=total;i++){
+    var e=document.createElement('div');
+    var isBooked = booked.indexOf(i)>=0;
+    e.className='cal-day'+(i===20?' today':'')+(isBooked?' booked':'');
+    if(isBooked && who==='client') e.title='Sem vagas neste dia';
+    e.textContent=i;
+    (function(day,el){
+      el.onclick=function(){
+        grid.querySelectorAll('.cal-day').forEach(function(x){x.classList.remove('sel');});
+        el.classList.add('sel'); State.selectedDate=day;
+        var l=document.getElementById('sel-date-lbl');
+        if(l) l.textContent=day+' '+MONTHS[d.getMonth()]+' '+d.getFullYear();
+      };
+    })(i,e);
+    grid.appendChild(e);
+  }
+}
+function calNav(who,dir){ if(who==='client'){State.calDate.setMonth(State.calDate.getMonth()+dir);buildCal('client');}else{State.calAdminDate.setMonth(State.calAdminDate.getMonth()+dir);buildCal('admin');} }
+
+// ── SLOTS ──
+function pickSlot(btn,time){ document.querySelectorAll('.slot').forEach(function(s){s.classList.remove('sel');}); btn.classList.add('sel'); State.selectedSlot=time; }
+function submitBooking(){ if(!State.selectedSlot){toast('Selecciona um horario.','Atencao');return;} toast('Pedido enviado! Diego confirmara em breve.'); setTimeout(function(){navigate('c-sessions');},600); }
+
+// ── REFS ──
+function addRefs(input){
+  var strip=document.getElementById('ref-strip'),addBtn=document.getElementById('ref-add-btn');
+  if(!strip) return;
+  Array.from(input.files).slice(0,5).forEach(function(file){
+    if(strip.querySelectorAll('.ref-thumb').length>=5) return;
+    var r=new FileReader(); r.onload=function(e){ var w=document.createElement('div');w.className='ref-thumb';w.innerHTML='<img src="'+e.target.result+'"/><button class="ref-thumb-rm" onclick="this.parentElement.remove()">&#215;</button>';strip.insertBefore(w,addBtn); }; r.readAsDataURL(file);
+  }); input.value='';
+}
+
+// ── PHOTO PREVIEW ──
+function photoPreview(input,id){
+  var file=input.files[0]; if(!file) return;
+  var r=new FileReader(); r.onload=function(e){ var w=document.getElementById(id); if(!w)return; w.innerHTML='<img src="'+e.target.result+'"/>'; w.style.display='block'; }; r.readAsDataURL(file);
+}
+
+// ── CHAT ──
+function sendMsg(who){
+  var input=document.getElementById(who==='client'?'client-chat-in':'admin-chat-in');
+  var msgs=document.getElementById(who==='client'?'client-msgs':'admin-msgs');
+  if(!input||!msgs) return;
+  var text=input.value.trim(); if(!text) return;
+  var now=new Date(),time=now.getHours()+':'+String(now.getMinutes()).padStart(2,'0');
+  var out=document.createElement('div'); out.className='msg out'; out.innerHTML='<div class="msg-b">'+text+'</div><div class="msg-t">Tu · '+time+'</div>';
+  msgs.appendChild(out); msgs.scrollTop=msgs.scrollHeight; input.value='';
+  setTimeout(function(){ var rep=document.createElement('div'); rep.className='msg in'; var w2=who==='client'?'Diego':State.chatUser; rep.innerHTML='<div class="msg-b">'+REPLIES[Math.floor(Math.random()*REPLIES.length)]+'</div><div class="msg-t">'+w2+' · '+time+'</div>'; msgs.appendChild(rep); msgs.scrollTop=msgs.scrollHeight; },1200);
+}
+function toggleMobChat(){
+  var panel=document.getElementById('chat-list-panel');
+  if(panel) panel.classList.toggle('mob-open');
+}
+function adminChat(name,av,color,el){
+  State.chatUser=name;
+  document.querySelectorAll('.chat-contact').forEach(function(c){c.classList.remove('on');}); el.classList.add('on');
+  var avEl=document.getElementById('admin-chat-av'),nameEl=document.getElementById('admin-chat-name'),msgs=document.getElementById('admin-msgs');
+  if(avEl){avEl.textContent=av;avEl.style.background=color;} if(nameEl) nameEl.textContent=name;
+  var panel=document.getElementById('chat-list-panel'); if(panel) panel.classList.remove('mob-open');
+  if(msgs) msgs.innerHTML='<div class="msg in"><div class="msg-b">Ola Diego! Tenho uma duvida.</div><div class="msg-t">'+name+' · 09:15</div></div><div class="msg out"><div class="msg-b">Claro! Diz o que precisas.</div><div class="msg-t">Tu · 09:17</div></div>';
+}
+
+// ── MODALS ──
+function saveSession(){ closeModalId('modal-session'); toast('Sessao guardada!'); }
+function addBudgetRow(){
+  var list=document.getElementById('budget-items'); if(!list) return;
+  var row=document.createElement('div'); row.style.cssText='display:grid;grid-template-columns:1fr 110px 30px;gap:.5rem;margin-bottom:.5rem;';
+  row.innerHTML='<input style="background:var(--card);border:1px solid var(--border);color:var(--txt);padding:.6rem .8rem;font-size:.92rem;outline:none;" placeholder="Descricao"/><input type="number" style="background:var(--card);border:1px solid var(--border);color:var(--txt);padding:.6rem .8rem;font-size:.92rem;outline:none;" placeholder="R$"/><button class="btn btn-ghost btn-xs" onclick="this.parentElement.remove()" style="padding:.3rem;">&#215;</button>';
+  list.appendChild(row);
+}
+function cancelSess(id){ if(confirm('Cancelar esta sessao?')) toast('Sessao cancelada.'); }
+function openModalId(id){ document.getElementById(id).classList.add('open'); }
+function closeModalId(id){ document.getElementById(id).classList.remove('open'); }
+function closeModal(e,id){ if(e.target.id===id) closeModalId(id); }
+
+// ── CALENDAR SYNC ──
+function syncAppleCal(){
+  var form=document.getElementById('cal-sync-form'); if(!form) return;
+  form.style.display='block';
+  var urlInput=document.getElementById('ical-url');
+  if(urlInput) urlInput.placeholder='https://p##-caldav.icloud.com/SEU_ID/calendars/';
+  var nameInput=document.getElementById('ical-name');
+  if(nameInput) nameInput.value='Pessoal (iPhone)';
+}
+function syncGoogleCal(){
+  var form=document.getElementById('cal-sync-form'); if(!form) return;
+  form.style.display='block';
+  var urlInput=document.getElementById('ical-url');
+  if(urlInput) urlInput.placeholder='https://calendar.google.com/calendar/ical/SEU_EMAIL/basic.ics';
+  var nameInput=document.getElementById('ical-name');
+  if(nameInput) nameInput.value='Google Calendar';
+}
+function syncICS(){
+  var form=document.getElementById('cal-sync-form'); if(!form) return;
+  form.style.display='block';
+  var urlInput=document.getElementById('ical-url');
+  if(urlInput) urlInput.placeholder='https://... .ics ou webcal://...';
+  var nameInput=document.getElementById('ical-name');
+  if(nameInput) nameInput.value='';
+}
+function hideCalSync(){
+  var form=document.getElementById('cal-sync-form'); if(form) form.style.display='none';
+}
+function saveCalSync(){
+  var url=document.getElementById('ical-url').value.trim();
+  var name=document.getElementById('ical-name').value.trim();
+  if(!url){toast('Insira o URL do calendario.','Atencao');return;}
+  if(!name) name='Calendario Externo';
+  var list=document.getElementById('cal-synced-list');
+  if(list){
+    var item=document.createElement('div');item.className='synced-cal';
+    item.innerHTML='<div class="synced-cal-dot" style="background:var(--mg);"></div><div><div class="synced-cal-name">'+name+'</div><div class="synced-cal-url">'+url.substring(0,40)+'... · Sincronizando</div></div><div style="margin-left:auto;display:flex;gap:.4rem;"><span class="tag tag-amber" style="font-size:.42rem;">Sincronizando</span><button class="btn btn-ghost btn-xs" onclick="this.closest(\'.synced-cal\').remove();toast(\'Calendario removido.\')">Remover</button></div>';
+    list.appendChild(item);
+    setTimeout(function(){
+      item.querySelector('.tag').className='tag tag-green';
+      item.querySelector('.tag').textContent='Ativo';
+      item.querySelector('.synced-cal-url').textContent=url.substring(0,40)+'... · Sincronizado';
+      toast('Calendario "'+name+'" vinculado com sucesso!');
+    },1500);
+  }
+  hideCalSync();
+  document.getElementById('ical-url').value='';
+  document.getElementById('ical-name').value='';
+}
+
+// ── TOAST ──
+var toastTimer=null;
+function toast(msg,title){
+  title=title||'VERMESET';
+  document.getElementById('notif-title').textContent=title;
+  document.getElementById('notif-msg').textContent=msg;
+  var n=document.getElementById('notif');
+  n.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){n.classList.remove('show');},3500);
+}
+</script>
+</body>
+</html>
